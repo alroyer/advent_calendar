@@ -1,28 +1,33 @@
-waypoints = "roygbv"
+WAYPOINTS = "roygbv"
+LEN = len(WAYPOINTS)
 
 
-def opt_prog(prog: str) -> str:
-    new_prog = [prog[0]]
-
-    return "".join(new_prog)
+def distance(from_point: str, to_point: str) -> int:
+    dist = WAYPOINTS.index(to_point) - WAYPOINTS.index(from_point)
+    if dist < 0:
+        dist += LEN
+    elif dist == 0:
+        dist = LEN
+    return dist
 
 
 def main() -> None:
-    with open("prog01.txt") as f:
+    with open("input01.txt") as f:
         prog = f.read().strip()
+    final = ""
+    total_distance = 0
 
-    distance = 0
-    pos = 0
-    for c in prog:
-        if c in waypoints[pos + 1 :]:
-            p = waypoints.index(c, pos)
-            distance += p - pos
-            pos = p
-        else:
-            p = waypoints.index(c)
-            distance += len(waypoints) - pos + p
-            pos = p
-    print(distance)
+    while prog:
+        dists = {}
+        for c in set(prog):
+            dists[c] = distance(final[-1] if final else "r", c)
+        max_dist = max(dists, key=lambda x: dists[x])
+        final += max_dist
+        total_distance += dists[max_dist]
+        prog = prog.replace(max_dist, "", 1)
+
+    print(final)
+    print(total_distance)
 
 
 if __name__ == "__main__":
